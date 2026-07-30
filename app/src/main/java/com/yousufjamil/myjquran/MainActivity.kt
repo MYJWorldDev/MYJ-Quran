@@ -40,6 +40,7 @@ import com.yousufjamil.myjquran.data.database.DatabaseProvider
 import com.yousufjamil.myjquran.data.database.MYJQuranDB
 import com.yousufjamil.myjquran.featurescreens.AboutScreen
 import com.yousufjamil.myjquran.featurescreens.BookmarksScreen
+import com.yousufjamil.myjquran.featurescreens.MushafScreen
 import com.yousufjamil.myjquran.featurescreens.QuranScreen
 import com.yousufjamil.myjquran.featurescreens.SettingsScreen
 import com.yousufjamil.myjquran.featurescreens.SurahSelectScreen
@@ -160,6 +161,10 @@ class MainActivity : ComponentActivity() {
                         navController.navigate("quran")
                     }
                 )
+            }
+
+            composable("mushaf") {
+                MushafScreen()
             }
 
             composable("settings") {

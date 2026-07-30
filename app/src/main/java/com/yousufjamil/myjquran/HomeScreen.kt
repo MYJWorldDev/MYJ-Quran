@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
@@ -56,6 +59,14 @@ fun HomeScreen(
             }
         ),
         SelectionListItemData(
+            title = "Open Mushaf",
+            description = "Read Qur'an from Mushaf.",
+            icon = Icons.Default.Book,
+            onClick = {
+                onNavigateToRoute("mushaf")
+            }
+        ),
+        SelectionListItemData(
             title = "Settings",
             description = "Change your settings.",
             icon = Icons.Default.Settings,
@@ -78,6 +89,7 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .background(Color.Transparent)
     ) {
         LiquidGlassColumn(
