@@ -10,14 +10,14 @@ plugins {
 
 android {
     namespace = "com.yousufjamil.myjquran"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.yousufjamil.myjquran"
         minSdk = 21
-        targetSdk = 36
-        versionCode = 4
-        versionName = "3.0.0"
+        targetSdk = 37
+        versionCode = 5
+        versionName = "4.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -69,4 +69,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.androidx.datastore.preferences)
+
+    implementation(libs.androidx.compose.material.icons.extended)
 }

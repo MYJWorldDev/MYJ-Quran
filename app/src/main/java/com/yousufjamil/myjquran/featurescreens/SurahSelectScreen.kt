@@ -20,7 +20,9 @@ import kotlinx.coroutines.launch
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun SurahSelectScreen() {
+fun SurahSelectScreen(
+    onNavigateToQuran: () -> Unit = {}
+) {
     val surahs = DataSource.chapters
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -50,7 +52,7 @@ fun SurahSelectScreen() {
                             preferences[stringPreferencesKey("lastReadSurah")] = (index + 1).toString()
                             preferences[stringPreferencesKey("lastReadVerse")] = "1"
                         }
-                        DataSource.navController.navigate("quran")
+                        onNavigateToQuran()
                     }
                 }
             )

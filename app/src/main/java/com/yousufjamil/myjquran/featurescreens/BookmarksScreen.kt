@@ -31,35 +31,10 @@ import java.util.Locale
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun BookmarksScreen() {
-    var bookmarks = remember { mutableStateOf<List<BookmarksItemDB>>(emptyList()) }
-//    var bookmarks = remember {
-//        mutableStateOf<List<BookmarksItemDB>>(
-//            listOf(
-//                BookmarksItemDB(
-//                    id = 1,
-//                    bookmarkName = "Test",
-//                    surahNo = 1,
-//                    verseNo = 1,
-//                    bookmarkTime = 1302121200L
-//                ),
-//                BookmarksItemDB(
-//                    id = 1,
-//                    bookmarkName = "Test",
-//                    surahNo = 1,
-//                    verseNo = 1,
-//                    bookmarkTime = 1302121200L
-//                ),
-//                BookmarksItemDB(
-//                    id = 1,
-//                    bookmarkName = "Test",
-//                    surahNo = 1,
-//                    verseNo = 1,
-//                    bookmarkTime = 1302121200L
-//                )
-//            )
-//        )
-//    }
+fun BookmarksScreen(
+    onNavigateToQuran: () -> Unit = {}
+) {
+    val bookmarks = remember { mutableStateOf<List<BookmarksItemDB>>(emptyList()) }
 
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -114,7 +89,7 @@ fun BookmarksScreen() {
                             preferences[stringPreferencesKey("lastReadVerse")] =
                                 bookmarks.value[index].verseNo.toString()
                         }
-                        DataSource.navController.navigate("quran")
+                        onNavigateToQuran()
                     }
                 }
             )

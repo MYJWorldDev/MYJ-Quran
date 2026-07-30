@@ -2,7 +2,9 @@ package com.yousufjamil.myjquran
 
 import android.content.Context
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -10,6 +12,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -36,19 +44,29 @@ import com.yousufjamil.myjquran.featurescreens.SurahSelectScreen
 import com.yousufjamil.myjquran.ui.theme.MYJQuranTheme
 
 class MainActivity : ComponentActivity() {
-    lateinit var navController: NavHostController
     lateinit var database: MYJQuranDB
     var langName: String = "english"
     var langCode: String = "english"
 
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
 
-            navController = rememberNavController()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        )
+
+        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+        window.setBackgroundDrawableResource(android.R.color.transparent)
+
+        setContent {
+            val navController = rememberNavController()
             database = DatabaseProvider.getDatabase(this)
             val context = this
 
@@ -75,8 +93,23 @@ class MainActivity : ComponentActivity() {
                 Column (
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xFF607D94))
+                        .background(Color.Transparent)
                 ) {
+                    Spacer(modifier = Modifier.padding(top = 40.dp))
+                    if (navController.graph.route !in listOf("home", "quran")) {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                contentColor = MaterialTheme.colorScheme.onBackground
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowBackIosNew,
+                                contentDescription = "Close"
+                            )
+                        }
+                    }
                     Spacer(modifier = Modifier.padding(top = 40.dp))
                     Navigation(navController = navController)
                 }
@@ -86,7 +119,6 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     fun Navigation(navController: NavHostController) {
-        DataSource.navController = navController
         DataSource.database = database
 
         val context = this
@@ -96,7 +128,11 @@ class MainActivity : ComponentActivity() {
 
         NavHost(navController = navController, startDestination = "home") {
             composable("home") {
-                HomeScreen()
+                HomeScreen(
+                    onNavigateToRoute = { route ->
+                        navController.navigate(route)
+                    }
+                )
             }
 
             composable("quran") {
@@ -104,15 +140,27 @@ class MainActivity : ComponentActivity() {
             }
 
             composable("surahSelect") {
-                SurahSelectScreen()
+                SurahSelectScreen(
+                    onNavigateToQuran = {
+                        navController.navigate("quran")
+                    }
+                )
             }
 
             composable ("bookmarks") {
-                BookmarksScreen()
+                BookmarksScreen(
+                    onNavigateToQuran = {
+                        navController.navigate("quran")
+                    }
+                )
             }
 
             composable("settings") {
-                SettingsScreen()
+                SettingsScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
 
             composable("about") {

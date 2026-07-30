@@ -31,7 +31,9 @@ import kotlinx.coroutines.launch
 
 @Preview
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    onBack: () -> Unit = {}
+) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -65,7 +67,7 @@ fun SettingsScreen() {
                         }
                     }
 
-                    DataSource.navController.popBackStack()
+                    onBack()
                 }
         )
 
@@ -83,7 +85,7 @@ fun SettingsScreen() {
                         }
                     }
 
-                    DataSource.navController.popBackStack()
+                    onBack()
                 }
         )
 
@@ -134,7 +136,7 @@ fun SettingsScreen() {
                                 lang = item
                             )
 
-                            DataSource.navController.popBackStack()
+                            onBack()
                         }
                     }
             )

@@ -19,22 +19,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.yousufjamil.myjquran.accessories.LiquidGlassColumn
 import com.yousufjamil.myjquran.accessories.SelectionListItem
 import com.yousufjamil.myjquran.accessories.SelectionListItemData
 import com.yousufjamil.myjquran.data.DataSource
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun HomeScreen() {
-    val navController = DataSource.navController
-
+fun HomeScreen(
+    onNavigateToRoute: (String) -> Unit = {}
+) {
     val homeScreenItemList = listOf(
         SelectionListItemData(
             title = "Resume",
             description = "Resume where you left off.",
             icon = Icons.Default.DateRange,
             onClick = {
-                navController.navigate("quran")
+                onNavigateToRoute("quran")
             }
         ),
         SelectionListItemData(
@@ -42,7 +43,7 @@ fun HomeScreen() {
             description = "View your bookmarks.",
             icon = Icons.Default.Star,
             onClick = {
-                navController.navigate("bookmarks")
+                onNavigateToRoute("bookmarks")
             }
         ),
         SelectionListItemData(
@@ -50,7 +51,7 @@ fun HomeScreen() {
             description = "Choose surah to read.",
             icon = Icons.AutoMirrored.Default.List,
             onClick = {
-                navController.navigate("surahSelect")
+                onNavigateToRoute("surahSelect")
             }
         ),
         SelectionListItemData(
@@ -58,7 +59,7 @@ fun HomeScreen() {
             description = "Change your settings.",
             icon = Icons.Default.Settings,
             onClick = {
-                navController.navigate("settings")
+                onNavigateToRoute("settings")
             }
         ),
         SelectionListItemData(
@@ -66,7 +67,7 @@ fun HomeScreen() {
             description = "Info about sources.",
             icon = Icons.Default.Info,
             onClick = {
-                navController.navigate("about")
+                onNavigateToRoute("about")
             }
         )
     )
@@ -76,24 +77,28 @@ fun HomeScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF607D94))
+            .background(Color.Transparent)
     ) {
-
-        Text(
-            text = "القرآن الكريم",
-            color = Color.White,
-            modifier = Modifier.padding(bottom = 30.dp),
-            fontFamily = DataSource.alKalamiFont,
-            fontSize = 50.sp
-        )
-
-        homeScreenItemList.forEach {
-            SelectionListItem(
-                title = it.title,
-                description = it.description,
-                icon = it.icon,
-                onClick = it.onClick
+        LiquidGlassColumn(
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "القرآن الكريم",
+                color = Color.Black,
+                modifier = Modifier.padding(bottom = 30.dp),
+                fontFamily = DataSource.alKalamiFont,
+                fontSize = 50.sp
             )
+
+            homeScreenItemList.forEach {
+                SelectionListItem(
+                    title = it.title,
+                    description = it.description,
+                    icon = it.icon,
+                    onClick = it.onClick
+                )
+            }
         }
     }
 }

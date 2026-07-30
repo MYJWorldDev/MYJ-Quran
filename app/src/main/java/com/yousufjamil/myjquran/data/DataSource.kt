@@ -18,8 +18,6 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "my
 
 @SuppressLint("StaticFieldLeak")
 object DataSource {
-    lateinit var navController: NavHostController
-
     lateinit var database: MYJQuranDB
 
     lateinit var chapters: List<SurahChapters>
