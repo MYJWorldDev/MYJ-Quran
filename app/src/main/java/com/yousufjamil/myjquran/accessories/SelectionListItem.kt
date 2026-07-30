@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,7 +41,7 @@ fun SelectionListItem(
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 16.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF151c21))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable {
                 onClick()
             }
@@ -58,7 +59,7 @@ fun SelectionListItem(
                     .clickable {
                         onIconClick()
                     },
-                colorFilter = ColorFilter.tint(Color.White)
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer)
             )
         }
         Column(
@@ -67,7 +68,7 @@ fun SelectionListItem(
         ) {
             Text(
                 text = title,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(bottom = 4.dp),
                 fontWeight = FontWeight.Bold,
                 fontSize = 30.sp,
@@ -79,7 +80,7 @@ fun SelectionListItem(
 
             Text(
                 text = description,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
                 maxLines = 2,
                 softWrap = true,
                 overflow = TextOverflow.Ellipsis,

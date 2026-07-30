@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.yousufjamil.myjquran.accessories.LiquidGlassColumn
 import com.yousufjamil.myjquran.accessories.getLangCode
 import com.yousufjamil.myjquran.accessories.jsondecode.getJsonDecodedChapters
 import com.yousufjamil.myjquran.accessories.jsondecode.getJsonDecodedQuran
@@ -44,102 +46,152 @@ fun SettingsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        Text(
-            text = "Font",
-            color = Color.White,
-            fontFamily = DataSource.alKalamiFont,
-            fontSize = 60.sp,
-            lineHeight = 60.sp,
-            textAlign = TextAlign.Center
-        )
-
-        Text(
-            text = "Uthmani",
-            color = Color.White,
-            fontFamily = DataSource.alKalamiFont,
-            fontSize = 30.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .clickable {
-                    coroutineScope.launch {
-                        context.dataStore.edit { preferences ->
-                            preferences[stringPreferencesKey("favFont")] = "uthmani"
-                        }
-                    }
-
-                    onBack()
-                }
-        )
-
-        Text(
-            text = "Indopak",
-            color = Color.White,
-            fontFamily = DataSource.alKalamiFont,
-            fontSize = 30.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .clickable {
-                    coroutineScope.launch {
-                        context.dataStore.edit { preferences ->
-                            preferences[stringPreferencesKey("favFont")] = "indopak"
-                        }
-                    }
-
-                    onBack()
-                }
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        Text(
-            text = "Translation Language",
-            color = Color.White,
-            fontFamily = DataSource.alKalamiFont,
-            fontSize = 60.sp,
-            lineHeight = 60.sp,
-            textAlign = TextAlign.Center
-        )
-
-        val supportedLanguages = listOf(
-            "english", "urdu", "bengali", "chinese", "french",
-            "indonesian", "russian", "spanish", "swedish", "turkish"
-        )
-
-        supportedLanguages.forEach { item ->
+        LiquidGlassColumn(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(
-                text = item.replaceFirstChar { it.uppercase() },
-                color = Color.White,
+                text = "Font",
+                color = MaterialTheme.colorScheme.primary,
+                fontFamily = DataSource.alKalamiFont,
+                fontSize = 60.sp,
+                lineHeight = 60.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "Uthmani",
+                color = MaterialTheme.colorScheme.secondary,
                 fontFamily = DataSource.alKalamiFont,
                 fontSize = 30.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .clickable {
                         coroutineScope.launch {
-                            DataSource.database.languagesDao.getAllLanguages().forEach {
-                                DataSource.database.languagesDao.deleteLanguage(it)
+                            context.dataStore.edit { preferences ->
+                                preferences[stringPreferencesKey("favFont")] = "uthmani"
                             }
+                        }
 
-                            DataSource.database.languagesDao.insertLanguage(
-                                LanguageItemDB(
-                                    languageName = item,
-                                    languageCode = getLangCode(item)
+                        onBack()
+                    }
+            )
+
+            Text(
+                text = "Indopak",
+                color = MaterialTheme.colorScheme.secondary,
+                fontFamily = DataSource.alKalamiFont,
+                fontSize = 30.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .clickable {
+                        coroutineScope.launch {
+                            context.dataStore.edit { preferences ->
+                                preferences[stringPreferencesKey("favFont")] = "indopak"
+                            }
+                        }
+
+                        onBack()
+                    }
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            Text(
+                text = "Translation Language",
+                color = MaterialTheme.colorScheme.primary,
+                fontFamily = DataSource.alKalamiFont,
+                fontSize = 60.sp,
+                lineHeight = 60.sp,
+                textAlign = TextAlign.Center
+            )
+
+            val supportedLanguages = listOf(
+                "english", "urdu", "bengali", "chinese", "french",
+                "indonesian", "russian", "spanish", "swedish", "turkish"
+            )
+
+            val supportedQaris = listOf(
+                "AbdulBaset AbdulSamad",
+                "Abdur-Rahman as-Sudais",
+                "Ahmed ibn Ali al-Ajmy",
+                "Ali Abdur-Rahman al-Huthaify",
+                "Maher al-Muaiqly",
+                "Mahmoud Khaleel Al-Husary",
+                "Mishari Rashid al-`Afasy",
+                "Muhammad Siddiq al-Minshawi",
+                "Sa`ud ash-Shuraym",
+                "Saad al-Ghamdi",
+                "Yasser ad-Dussary"
+            )
+
+            supportedLanguages.forEach { item ->
+                Text(
+                    text = item.replaceFirstChar { it.uppercase() },
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontFamily = DataSource.alKalamiFont,
+                    fontSize = 30.sp,
+                    lineHeight = 32.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .clickable {
+                            coroutineScope.launch {
+                                DataSource.database.languagesDao.getAllLanguages().forEach {
+                                    DataSource.database.languagesDao.deleteLanguage(it)
+                                }
+
+                                DataSource.database.languagesDao.insertLanguage(
+                                    LanguageItemDB(
+                                        languageName = item,
+                                        languageCode = getLangCode(item)
+                                    )
                                 )
-                            )
 
-                            DataSource.chapters = getJsonDecodedChapters(
-                                context = context,
-                                lang = item
-                            )
+                                DataSource.chapters = getJsonDecodedChapters(
+                                    context = context,
+                                    lang = item
+                                )
 
-                            DataSource.quran = getJsonDecodedQuran(
-                                context = context,
-                                lang = item
-                            )
+                                DataSource.quran = getJsonDecodedQuran(
+                                    context = context,
+                                    lang = item
+                                )
+
+                                onBack()
+                            }
+                        }
+                )
+            }
+
+            Text(
+                text = "Audio Qari",
+                color = MaterialTheme.colorScheme.primary,
+                fontFamily = DataSource.alKalamiFont,
+                fontSize = 60.sp,
+                lineHeight = 60.sp,
+                textAlign = TextAlign.Center
+            )
+
+            supportedQaris.forEach { item ->
+                Text(
+                    text = item,
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontFamily = DataSource.alKalamiFont,
+                    fontSize = 30.sp,
+                    lineHeight = 32.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .clickable {
+                            coroutineScope.launch {
+                                context.dataStore.edit { preferences ->
+                                    preferences[stringPreferencesKey("preferredQari")] = item
+                                }
+                            }
 
                             onBack()
                         }
-                    }
-            )
+                )
+            }
         }
     }
 }

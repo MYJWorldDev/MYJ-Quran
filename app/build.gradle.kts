@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.yousufjamil.myjquran"
-        minSdk = 21
+        minSdk = 23
         targetSdk = 37
         versionCode = 5
         versionName = "4.0.0"
@@ -44,7 +44,6 @@ android {
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -62,6 +61,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.compose.material3)
 
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)

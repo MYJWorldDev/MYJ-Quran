@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yousufjamil.myjquran.accessories.getDefaultLang
 import com.yousufjamil.myjquran.accessories.jsondecode.getJsonDecodedChapters
@@ -70,6 +72,9 @@ class MainActivity : ComponentActivity() {
             database = DatabaseProvider.getDatabase(this)
             val context = this
 
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = navBackStackEntry?.destination?.route
+
             LaunchedEffect (Unit) {
                 if (database.languagesDao.getAllLanguages().size != 1) {
                     for (language in database.languagesDao.getAllLanguages()) {
@@ -96,13 +101,15 @@ class MainActivity : ComponentActivity() {
                         .background(Color.Transparent)
                 ) {
                     Spacer(modifier = Modifier.padding(top = 40.dp))
-                    if (navController.graph.route !in listOf("home", "quran")) {
+                    if (currentRoute !in listOf("home", null)) {
                         IconButton(
                             onClick = { navController.popBackStack() },
                             colors = IconButtonDefaults.iconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.background,
                                 contentColor = MaterialTheme.colorScheme.onBackground
-                            )
+                            ),
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowBackIosNew,
@@ -110,7 +117,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.padding(top = 40.dp))
+                    Spacer(modifier = Modifier.padding(top = 20.dp))
                     Navigation(navController = navController)
                 }
             }

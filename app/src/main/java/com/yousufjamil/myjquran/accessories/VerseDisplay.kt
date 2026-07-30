@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,14 +44,13 @@ fun VerseDisplay(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF607D94))
             .padding(8.dp)
             .shadow(
                 elevation = 8.dp,
                 spotColor = Color.Black
             )
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF151C21))
+            .background(MaterialTheme.colorScheme.secondaryContainer)
             .clickable {
                 val clipData = ClipData.newPlainText("Copied Verse - MYJ Qur'an", "Surah Number: $surahNumber, \nVerse Number: $verseNumber, \nVerse: $verse, \nTranslation: $verseTranslation")
                 clipboardManager.setPrimaryClip(clipData)
@@ -68,7 +68,7 @@ fun VerseDisplay(
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
                 textAlign = TextAlign.End,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
 
@@ -79,7 +79,7 @@ fun VerseDisplay(
                 .fillMaxWidth()
                 .padding(top = 8.dp),
             textAlign = TextAlign.Start,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.9f)
         )
     }
 }
