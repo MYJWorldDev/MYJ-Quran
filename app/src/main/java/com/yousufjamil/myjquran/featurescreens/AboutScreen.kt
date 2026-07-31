@@ -198,6 +198,17 @@ fun AboutScreen() {
                     context.startActivity(intent)
                 }
             )
+
+            SelectionListItem(
+                title = "Quran Mushaf by King Fahad Complex for Printing the Holy Quran, distributed for free.",
+                description = "Licensing info",
+                multilineTitle = true,
+                onClick = {
+                    val intent =
+                        Intent(Intent.ACTION_VIEW, "https://qurancomplex.gov.sa".toUri())
+                    context.startActivity(intent)
+                }
+            )
         }
     }
 }
