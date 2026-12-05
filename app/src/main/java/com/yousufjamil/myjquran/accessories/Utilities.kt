@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -88,16 +90,27 @@ fun AutoResizeText(
     maxFontSize: Float = 18f,
     minFontSize: Float = 10f
 ) {
-    var textSize by remember(text) { mutableFloatStateOf(maxFontSize) }
+    var textSize by remember(text, maxFontSize) { mutableFloatStateOf(maxFontSize) }
+    var textToShow by remember(text, maxFontSize) { mutableStateOf(text) }
 
     Text(
-        text = text,
+        text = textToShow,
         fontSize = textSize.sp,
+        lineHeight = (textSize + 2).sp,
         maxLines = 1,
         softWrap = false,
         onTextLayout = { result ->
-            if (result.didOverflowWidth && textSize > minFontSize) {
-                textSize -= 1f
+            if (result.didOverflowWidth) {
+                if (textSize > minFontSize) {
+                    textSize -= 2f
+                } else {
+                    val end = result.getLineEnd(0, visibleEnd = true)
+                    val visibleText = textToShow.substring(0, end - 1)
+
+                    textToShow = visibleText
+                        .dropLast(1)
+                        .trimEnd() + "…"
+                }
             }
         },
         modifier = modifier,

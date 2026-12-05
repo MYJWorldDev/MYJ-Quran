@@ -59,6 +59,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.yousufjamil.myjquran.R
 import com.yousufjamil.myjquran.accessories.AudioPlayer
+import com.yousufjamil.myjquran.accessories.AutoResizeText
 import com.yousufjamil.myjquran.accessories.LiquidGlassColumn
 import com.yousufjamil.myjquran.accessories.VerseDisplay
 import com.yousufjamil.myjquran.accessories.jsondecode.Verse
@@ -382,16 +383,15 @@ fun QuranScreen() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                AutoResizeText(
                     text = DataSource.chapters[lastReadSurah.value.toInt() - 1].translation,
                     textAlign = TextAlign.Start,
-                    fontSize = 30.sp,
+                    maxFontSize = 30f,
+                    minFontSize = 20f,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier
-                        .weight(1f),
-                    overflow = TextOverflow.Ellipsis,
-                    lineHeight = 40.sp
+                    modifier = Modifier.weight(1f)
                 )
+
                 Text(
                     text = DataSource.chapters[lastReadSurah.value.toInt() - 1].name,
                     textAlign = TextAlign.End,

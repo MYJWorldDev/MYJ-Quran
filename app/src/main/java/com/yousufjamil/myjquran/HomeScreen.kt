@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
@@ -37,7 +38,7 @@ fun HomeScreen(
         SelectionListItemData(
             title = "Resume",
             description = "Resume where you left off.",
-            icon = Icons.Default.DateRange,
+            icon = Icons.Default.Bookmark,
             onClick = {
                 onNavigateToRoute("quran")
             }
@@ -109,6 +110,7 @@ fun HomeScreen(
                     title = it.title,
                     description = it.description,
                     icon = it.icon,
+                    isBold = it.title == "Resume",
                     onClick = it.onClick
                 )
             }

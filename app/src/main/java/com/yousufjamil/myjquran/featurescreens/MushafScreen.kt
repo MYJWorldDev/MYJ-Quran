@@ -13,9 +13,12 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -23,9 +26,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIos
+import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -43,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,6 +59,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -57,6 +67,8 @@ import androidx.core.graphics.createBitmap
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.yousufjamil.myjquran.R
+import com.yousufjamil.myjquran.accessories.AutoResizeText
 import com.yousufjamil.myjquran.accessories.LiquidGlassColumn
 import com.yousufjamil.myjquran.data.dataStore
 import kotlinx.coroutines.Dispatchers
@@ -157,115 +169,158 @@ fun MushafScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxSize()
     ) {
-        LiquidGlassColumn(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            val wrapper = pdfWrapper
+        val wrapper = pdfWrapper
 
-            if (isLoaded && wrapper != null && wrapper.pageCount > 0) {
-                val pageCount = wrapper.pageCount
-                val pagerState = rememberPagerState(
-                    initialPage = initialPage.coerceIn(0, pageCount - 1),
-                    pageCount = { pageCount }
-                )
+        if (isLoaded && wrapper != null && wrapper.pageCount > 0) {
+            val pageCount = wrapper.pageCount
+            val pagerState = rememberPagerState(
+                initialPage = initialPage.coerceIn(0, pageCount - 1),
+                pageCount = { pageCount }
+            )
 
-                LaunchedEffect(pagerState) {
-                    snapshotFlow { pagerState.currentPage }
-                        .distinctUntilChanged()
-                        .collect { currentPage ->
-                            context.dataStore.edit { preferences ->
-                                preferences[LAST_PAGE_KEY] = currentPage
+            LaunchedEffect(pagerState) {
+                snapshotFlow { pagerState.currentPage }
+                    .distinctUntilChanged()
+                    .collect { currentPage ->
+                        context.dataStore.edit { preferences ->
+                            preferences[LAST_PAGE_KEY] = currentPage
+                        }
+                    }
+            }
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    reverseLayout = true
+                ) { pageIndex ->
+                    ZoomablePdfPage(
+                        pdfWrapper = wrapper,
+                        pageIndex = pageIndex,
+                        onNextPage = {
+                            if (pagerState.currentPage < pageCount - 1) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                }
+                            }
+                        },
+                        onPreviousPage = {
+                            if (pagerState.currentPage > 0) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
                             }
                         }
+                    )
                 }
 
-                Box(modifier = Modifier.fillMaxSize()) {
-                    HorizontalPager(
-                        state = pagerState,
-                        modifier = Modifier.fillMaxSize(),
-                        reverseLayout = true
-                    ) { pageIndex ->
-                        ZoomablePdfPage(
-                            pdfWrapper = wrapper,
-                            pageIndex = pageIndex,
-                            onNextPage = {
-                                if (pagerState.currentPage < pageCount - 1) {
-                                    coroutineScope.launch {
-                                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                                    }
-                                }
-                            },
-                            onPreviousPage = {
-                                if (pagerState.currentPage > 0) {
-                                    coroutineScope.launch {
-                                        pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                                    }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(bottom = 16.dp)
+                        .padding(start = 16.dp)
+                        .height(40.dp)
+                        .width(40.dp)
+                        .clip(RoundedCornerShape(25.dp))
+                        .background(color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f))
+                        .clickable {
+                            if (pagerState.currentPage < pageCount - 1) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
                                 }
                             }
-                        )
-                    }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_arrow_back_ios_new_24),
+                        contentDescription = "Next page"
+                    )
+                }
 
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 16.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-                                shape = RoundedCornerShape(16.dp)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 16.dp)
+                        .height(40.dp)
+                        .clip(RoundedCornerShape(25.dp))
+                        .background(color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f))
+                        .clickable {
+                            jumpInputText = (pagerState.currentPage + 1).toString()
+                            showJumpDialog = true
+                        }
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AutoResizeText(
+                        text = "${pagerState.currentPage + 1} / $pageCount",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(bottom = 16.dp)
+                        .padding(end = 16.dp)
+                        .height(40.dp)
+                        .width(40.dp)
+                        .clip(RoundedCornerShape(25.dp))
+                        .background(color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f))
+                        .clickable {
+                            if (pagerState.currentPage > 0) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                }
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_arrow_forward_ios_24),
+                        contentDescription = "Previous page"
+                    )
+                }
+
+                if (showJumpDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showJumpDialog = false },
+                        title = { Text("Go to Page") },
+                        text = {
+                            OutlinedTextField(
+                                value = jumpInputText,
+                                onValueChange = { jumpInputText = it },
+                                label = { Text("Page Number (1 - $pageCount)") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                             )
-                            .clickable {
-                                jumpInputText = (pagerState.currentPage + 1).toString()
-                                showJumpDialog = true
-                            }
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = "${pagerState.currentPage + 1} / $pageCount",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    if (showJumpDialog) {
-                        AlertDialog(
-                            onDismissRequest = { showJumpDialog = false },
-                            title = { Text("Go to Page") },
-                            text = {
-                                OutlinedTextField(
-                                    value = jumpInputText,
-                                    onValueChange = { jumpInputText = it },
-                                    label = { Text("Page Number (1 - $pageCount)") },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                                )
-                            },
-                            confirmButton = {
-                                TextButton(
-                                    onClick = {
-                                        val targetPage = jumpInputText.toIntOrNull()
-                                        if (targetPage != null && targetPage in 1..pageCount) {
-                                            coroutineScope.launch {
-                                                pagerState.scrollToPage(targetPage - 1)
-                                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    val targetPage = jumpInputText.toIntOrNull()
+                                    if (targetPage != null && targetPage in 1..pageCount) {
+                                        coroutineScope.launch {
+                                            pagerState.scrollToPage(targetPage - 1)
                                         }
-                                        showJumpDialog = false
                                     }
-                                ) {
-                                    Text("Go")
+                                    showJumpDialog = false
                                 }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { showJumpDialog = false }) {
-                                    Text("Cancel")
-                                }
+                            ) {
+                                Text("Go")
                             }
-                        )
-                    }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showJumpDialog = false }) {
+                                Text("Cancel")
+                            }
+                        }
+                    )
                 }
-            } else {
-                ContainedLoadingIndicator()
             }
+        } else {
+            ContainedLoadingIndicator()
         }
     }
 }

@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun SelectionListItem(
     title: String,
+    isBold: Boolean = false,
     multilineTitle: Boolean = false,
     description: String,
+    multilineDesc: Boolean = false,
     icon: ImageVector? = null,
     onIconClick: () -> Unit = {},
     onClick: () -> Unit
@@ -41,7 +43,7 @@ fun SelectionListItem(
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 16.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .background(if (isBold) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primaryContainer)
             .clickable {
                 onClick()
             }
@@ -59,7 +61,7 @@ fun SelectionListItem(
                     .clickable {
                         onIconClick()
                     },
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer)
+                colorFilter = ColorFilter.tint(if(isBold) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onPrimaryContainer)
             )
         }
         Column(
@@ -68,21 +70,21 @@ fun SelectionListItem(
         ) {
             Text(
                 text = title,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = if (isBold) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(bottom = 4.dp),
                 fontWeight = FontWeight.Bold,
                 fontSize = 30.sp,
                 lineHeight = 40.sp,
                 maxLines = if (multilineTitle) Int.MAX_VALUE else 1,
                 softWrap = multilineTitle,
-                overflow = if (multilineTitle) TextOverflow.Clip else TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis
             )
 
             Text(
                 text = description,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
-                maxLines = 2,
-                softWrap = true,
+                color = if (isBold) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f),
+                maxLines = if (multilineDesc) Int.MAX_VALUE else 2,
+                softWrap = multilineDesc,
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 16.sp
             )
@@ -105,6 +107,14 @@ fun SelectionListItemPreview() {
             title = "Lorem ipsum",
             description = "Sample text for preview.",
             icon = Icons.Default.ThumbUp,
+            onClick = {}
+        )
+
+        SelectionListItem(
+            title = "Lorem ipsum",
+            description = "Sample text for preview.",
+            icon = Icons.Default.ThumbUp,
+            isBold = true,
             onClick = {}
         )
 

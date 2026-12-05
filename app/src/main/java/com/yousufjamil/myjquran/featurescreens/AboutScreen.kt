@@ -52,9 +52,10 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "Quran data © risan/quran-json, licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0) License.",
-                description = "Licensing info",
+                title = "Quran Text License",
+                description = "Quran data © risan/quran-json, licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0) License.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
                     val intent =
                         Intent(Intent.ACTION_VIEW, "https://github.com/risan/quran-json".toUri())
@@ -63,9 +64,10 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "The Uthmani Quran text is from The Noble Qur'an Encyclopedia.",
-                description = "Quran text info",
+                title = "Quran Text Info",
+                description = "The Uthmani Quran text is from The Noble Qur'an Encyclopedia.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
                     val intent = Intent(Intent.ACTION_VIEW, "https://quranenc.com/en/home".toUri())
                     context.startActivity(intent)
@@ -73,9 +75,10 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "The English transliteration is from tanzil.net.",
-                description = "Translation info",
+                title = "English Transliteration",
+                description = "The English transliteration is from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
                     val intent = Intent(
                         Intent.ACTION_VIEW,
@@ -86,9 +89,10 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "The Bengali translation is authored by Muhiuddin Khan, and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "Bengali Translation",
+                description = "The Bengali translation is authored by Muhiuddin Khan, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
                     val intent =
                         Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/bn.bengali".toUri())
@@ -97,9 +101,10 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "The English translation is authored by Umm Muhammad (Saheeh International), and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "English Translation",
+                description = "The English translation is authored by Umm Muhammad (Saheeh International), and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
                     val intent =
                         Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/en.sahih".toUri())
@@ -108,9 +113,10 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "The Spanish translation is authored by Muhammad Isa García, and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "Spanish Translation",
+                description = "The Spanish translation is authored by Muhammad Isa García, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
                     val intent =
                         Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/es.garcia".toUri())
@@ -119,93 +125,88 @@ fun AboutScreen() {
             )
 
             SelectionListItem(
-                title = "The French translation is authored by Muhammad Hamidullah, and it's sourced from tanzil.net..",
-                description = "Translation info",
+                title = "French Translation",
+                description = "The French translation is authored by Muhammad Hamidullah, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/fr.hamidullah".toUri())
+                    val intent = Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/fr.hamidullah".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "The Indonesian translation is authored by Indonesian Islamic Affairs Ministry, and it's sourced from The Noble Qur'an Encyclopedia.",
-                description = "Translation info",
+                title = "Indonesian Translation",
+                description = "The Indonesian translation is authored by Indonesian Islamic Affairs Ministry, and it's sourced from The Noble Qur'an Encyclopedia.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        "https://quranenc.com/en/browse/indonesian_affairs".toUri()
-                    )
+                    val intent = Intent(Intent.ACTION_VIEW, "https://quranenc.com/en/browse/indonesian_affairs".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "The Russian translation is authored by Elmir Kuliev, and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "Russian Translation",
+                description = "The Russian translation is authored by Elmir Kuliev, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/ru.kuliev".toUri())
+                    val intent = Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/ru.kuliev".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "The Swedish translation is authored by Knut Bernström, and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "Swedish Translation",
+                description = "The Swedish translation is authored by Knut Bernström, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/sv.bernstrom".toUri())
+                    val intent = Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/sv.bernstrom".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "The Turkish translation is authored by Turkish Directorate of Religious Affairs, and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "Turkish Translation",
+                description = "The Turkish translation is authored by Turkish Directorate of Religious Affairs, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/tr.diyanet".toUri())
+                    val intent = Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/tr.diyanet".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "The Urdu translation is authored by Abul A'la Maududi, and it's sourced from tanzil.net.",
-                description = "Translation info",
+                title = "Urdu Translation",
+                description = "The Urdu translation is authored by Abul A'la Maududi, and it's sourced from tanzil.net.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/ur.maududi".toUri())
+                    val intent = Intent(Intent.ACTION_VIEW, "https://tanzil.net/trans/ur.maududi".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "The Chinese translation is authored by Muhammad Makin, and it's sourced from The Noble Qur'an Encyclopedia.",
-                description = "Translation info",
+                title = "Chinese Translation",
+                description = "The Chinese translation is authored by Muhammad Makin, and it's sourced from The Noble Qur'an Encyclopedia.",
                 multilineTitle = true,
+                multilineDesc = true,
                 onClick = {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        "https://quranenc.com/en/browse/chinese_makin".toUri()
-                    )
+                    val intent = Intent(Intent.ACTION_VIEW, "https://quranenc.com/en/browse/chinese_makin".toUri())
                     context.startActivity(intent)
                 }
             )
 
             SelectionListItem(
-                title = "Quran Mushaf by King Fahad Complex for Printing the Holy Quran, distributed for free.",
-                description = "Licensing info",
+                title = "Quran Mushaf",
+                description = "Quran Mushaf by King Fahad Complex for Printing the Holy Quran, distributed for free.",
                 multilineTitle = true,
                 onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://qurancomplex.gov.sa".toUri())
+                    val intent = Intent(Intent.ACTION_VIEW, "https://qurancomplex.gov.sa".toUri())
                     context.startActivity(intent)
                 }
             )

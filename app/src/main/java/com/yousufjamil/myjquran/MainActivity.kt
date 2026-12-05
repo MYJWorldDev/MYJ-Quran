@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
                         .background(Color.Transparent)
                 ) {
                     Spacer(modifier = Modifier.padding(top = 40.dp))
-                    if (currentRoute !in listOf("home", null)) {
+                    if (currentRoute !in listOf("home", "mushaf", null)) {
                         IconButton(
                             onClick = { navController.popBackStack() },
                             colors = IconButtonDefaults.iconButtonColors(
@@ -117,8 +117,9 @@ class MainActivity : ComponentActivity() {
                                 contentDescription = "Close"
                             )
                         }
+
+                        Spacer(modifier = Modifier.padding(top = 20.dp))
                     }
-                    Spacer(modifier = Modifier.padding(top = 20.dp))
                     Navigation(navController = navController)
                 }
             }

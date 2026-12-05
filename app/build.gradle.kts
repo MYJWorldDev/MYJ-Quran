@@ -43,7 +43,6 @@ extensions.configure<ApplicationExtension> {
     }
 }
 
-// Replaces legacy kotlinOptions { jvmTarget = "11" }
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
