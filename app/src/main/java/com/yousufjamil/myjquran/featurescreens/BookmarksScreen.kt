@@ -31,9 +31,11 @@ import com.yousufjamil.myjquran.accessories.SelectionListItem
 import com.yousufjamil.myjquran.data.DataSource
 import com.yousufjamil.myjquran.data.dataStore
 import com.yousufjamil.myjquran.data.database.BookmarksItemDB
+import com.yousufjamil.myjquran.data.updateData
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.platform.LocalLocale
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
@@ -69,10 +71,10 @@ fun BookmarksScreen(
                 )
             }
             items(bookmarks.value.size) { index ->
-                val formatter = SimpleDateFormat("yyMMddHHmm", Locale.getDefault())
+                val formatter = SimpleDateFormat("yyMMddHHmm", LocalLocale.current.platformLocale)
                 val date = try {
                     formatter.parse(bookmarks.value[index].bookmarkTime.toString())
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     null
                 }
 
@@ -103,6 +105,8 @@ fun BookmarksScreen(
                                         coroutineScope.launch {
                                             DataSource.database.bookmarksDao.deleteBookmark(targetBookmark)
                                             bookmarks.value = DataSource.database.bookmarksDao.getAllBookmarks()
+
+                                            updateData(context)
                                         }
                                     }
                                 }

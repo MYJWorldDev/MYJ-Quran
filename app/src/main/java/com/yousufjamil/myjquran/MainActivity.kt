@@ -38,13 +38,19 @@ import com.yousufjamil.myjquran.accessories.jsondecode.getJsonDecodedQuran
 import com.yousufjamil.myjquran.data.DataSource
 import com.yousufjamil.myjquran.data.database.DatabaseProvider
 import com.yousufjamil.myjquran.data.database.MYJQuranDB
+import com.yousufjamil.myjquran.data.restoreData
+import com.yousufjamil.myjquran.data.updateData
 import com.yousufjamil.myjquran.featurescreens.AboutScreen
+import com.yousufjamil.myjquran.featurescreens.AccountsScreen
 import com.yousufjamil.myjquran.featurescreens.BookmarksScreen
 import com.yousufjamil.myjquran.featurescreens.MushafScreen
 import com.yousufjamil.myjquran.featurescreens.QuranScreen
 import com.yousufjamil.myjquran.featurescreens.SettingsScreen
 import com.yousufjamil.myjquran.featurescreens.SurahSelectScreen
 import com.yousufjamil.myjquran.ui.theme.MYJQuranTheme
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 class MainActivity : ComponentActivity() {
     lateinit var database: MYJQuranDB
@@ -93,6 +99,13 @@ class MainActivity : ComponentActivity() {
 
                 DataSource.chapters = getJsonDecodedChapters(context = context, lang = langName)
                 DataSource.quran = getJsonDecodedQuran(context = context, lang = langName)
+
+                restoreData(this@MainActivity)
+
+                while (true) {
+                    updateData(this@MainActivity)
+                    delay(5.minutes)
+                }
             }
 
             MYJQuranTheme {
@@ -178,6 +191,10 @@ class MainActivity : ComponentActivity() {
 
             composable("about") {
                 AboutScreen()
+            }
+
+            composable("account") {
+                AccountsScreen()
             }
         }
     }

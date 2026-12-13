@@ -7,18 +7,24 @@ plugins {
 
     kotlin("plugin.serialization")
     id("com.google.devtools.ksp")
+
+    id("com.google.gms.google-services")
 }
 
 extensions.configure<ApplicationExtension> {
     namespace = "com.yousufjamil.myjquran"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.yousufjamil.myjquran"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "4.0.0"
+        versionCode = 6
+        versionName = "4.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,6 +46,10 @@ extensions.configure<ApplicationExtension> {
 
     buildFeatures {
         compose = true
+    }
+
+    androidResources {
+        noCompress += listOf("pdf")
     }
 }
 
@@ -77,6 +87,15 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.androidx.compose.material.icons.extended)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.auth)
+
+
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 }
 
 ksp {

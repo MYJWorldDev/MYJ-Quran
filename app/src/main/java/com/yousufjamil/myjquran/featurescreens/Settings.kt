@@ -29,6 +29,7 @@ import com.yousufjamil.myjquran.accessories.jsondecode.getJsonDecodedQuran
 import com.yousufjamil.myjquran.data.DataSource
 import com.yousufjamil.myjquran.data.dataStore
 import com.yousufjamil.myjquran.data.database.LanguageItemDB
+import com.yousufjamil.myjquran.data.updateData
 import kotlinx.coroutines.launch
 
 @Preview
@@ -71,6 +72,8 @@ fun SettingsScreen(
                             context.dataStore.edit { preferences ->
                                 preferences[stringPreferencesKey("favFont")] = "uthmani"
                             }
+
+                            updateData(context)
                         }
 
                         onBack()
@@ -89,6 +92,8 @@ fun SettingsScreen(
                             context.dataStore.edit { preferences ->
                                 preferences[stringPreferencesKey("favFont")] = "indopak"
                             }
+
+                            updateData(context)
                         }
 
                         onBack()
@@ -157,6 +162,8 @@ fun SettingsScreen(
                                     lang = item
                                 )
 
+                                updateData(context)
+
                                 onBack()
                             }
                         }
@@ -186,6 +193,8 @@ fun SettingsScreen(
                                 context.dataStore.edit { preferences ->
                                     preferences[stringPreferencesKey("preferredQari")] = item
                                 }
+
+                                updateData(context)
                             }
 
                             onBack()

@@ -57,7 +57,7 @@ fun AudioPlayer(
                     try {
                         sliderPosition = mediaPlayer.currentPosition.toFloat()
                     } catch (e: Exception) {
-
+                        e.printStackTrace()
                     }
                 }
                 delay(100.milliseconds)
@@ -102,6 +102,7 @@ fun AudioPlayer(
                     try {
                         mediaPlayer.seekTo(0)
                     } catch (e: Exception) {
+                        e.printStackTrace()
                     }
                     sliderPosition = 0f
                     onReset()

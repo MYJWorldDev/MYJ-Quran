@@ -63,10 +63,13 @@ import com.yousufjamil.myjquran.accessories.AutoResizeText
 import com.yousufjamil.myjquran.accessories.LiquidGlassColumn
 import com.yousufjamil.myjquran.accessories.VerseDisplay
 import com.yousufjamil.myjquran.accessories.jsondecode.Verse
+import com.yousufjamil.myjquran.data.AuthAndSyncAPI
 import com.yousufjamil.myjquran.data.DataSource
+import com.yousufjamil.myjquran.data.QuranSyncData
 import com.yousufjamil.myjquran.data.dataStore
 import com.yousufjamil.myjquran.data.database.BookmarksItemDB
 import com.yousufjamil.myjquran.data.database.LanguageItemDB
+import com.yousufjamil.myjquran.data.updateData
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -91,6 +94,7 @@ fun QuranScreen() {
     val verses = remember { mutableStateOf<List<Verse>>(emptyList()) }
     val lastReadSurah = remember { mutableStateOf("1") }
     val lastReadVerse = remember { mutableStateOf("1") }
+    var sinceChanged by remember { mutableStateOf(0) }
 
     val favFont = remember { mutableStateOf("uthmani") }
     val favFontFile = remember { mutableStateOf(DataSource.uthmaniFont) }
@@ -204,6 +208,9 @@ fun QuranScreen() {
                     preferences[stringPreferencesKey("lastReadVerse")] = (index + 1).toString()
                     lastReadVerse.value = (index + 1).toString()
                 }
+
+                sinceChanged += 1
+                if (sinceChanged == 10) updateData(context)
             }
     }
 
@@ -435,6 +442,8 @@ fun QuranScreen() {
                                     )
 
                                     Toast.makeText(context, "Bookmarked", Toast.LENGTH_SHORT).show()
+
+                                    updateData(context)
                                 }
                             }
                     )

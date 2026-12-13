@@ -7,4 +7,6 @@ plugins {
     id("com.google.devtools.ksp") version "2.3.6" apply false
 
     kotlin("plugin.serialization") version "2.1.20"
+
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
