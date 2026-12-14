@@ -19,3 +19,25 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep kotlinx.serialization models and generated serializers
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
+-keepclassmembers class kotlinx.serialization.json.** {
+    *** Companion;
+}
+-keepclasseswithmembers class kotlinx.serialization.json.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep,includedescriptorclasses class com.yousufjamil.myjquran.**$$serializer { *; }
+-keepclassmembers class com.yousufjamil.myjquran.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.yousufjamil.myjquran.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Keep Parcelable / Data models if passed via Bundle or Intent
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}

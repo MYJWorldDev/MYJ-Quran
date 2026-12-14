@@ -1,3 +1,4 @@
+*.txt
 *.iml
 .gradle
 /local.properties
@@ -15,3 +16,4 @@
 local.properties
 *.apk
 *.aab
+release/

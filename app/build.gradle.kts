@@ -23,15 +23,16 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.yousufjamil.myjquran"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
-        versionName = "4.1.0"
+        versionCode = 7
+        versionName = "4.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
