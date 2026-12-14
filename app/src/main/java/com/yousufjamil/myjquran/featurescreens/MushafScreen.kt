@@ -5,11 +5,16 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import android.view.KeyEvent
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,14 +31,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBackIos
-import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -52,24 +53,28 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
+import androidx.core.view.ViewCompat
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.yousufjamil.myjquran.R
 import com.yousufjamil.myjquran.accessories.AutoResizeText
-import com.yousufjamil.myjquran.accessories.LiquidGlassColumn
 import com.yousufjamil.myjquran.data.dataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -81,6 +86,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.abs
 
 class PdfDocumentWrapper(
     private val renderer: PdfRenderer,
@@ -172,11 +178,55 @@ fun MushafScreen() {
         val wrapper = pdfWrapper
 
         if (isLoaded && wrapper != null && wrapper.pageCount > 0) {
+            LaunchedEffect(Unit) {
+                Toast.makeText(context, "This app supports tap, swipe and volume controls.", Toast.LENGTH_SHORT).show()
+            }
+
             val pageCount = wrapper.pageCount
             val pagerState = rememberPagerState(
                 initialPage = initialPage.coerceIn(0, pageCount - 1),
                 pageCount = { pageCount }
             )
+            val view = LocalView.current
+
+            DisposableEffect(view, pagerState, pageCount) {
+                val keyEventDispatcher = ViewCompat.OnUnhandledKeyEventListenerCompat { _, event ->
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        when (event.keyCode) {
+                            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                                if (pagerState.currentPage > 0) {
+                                    coroutineScope.launch {
+                                        pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                    }
+                                }
+                                true
+                            }
+                            KeyEvent.KEYCODE_VOLUME_UP -> {
+                                if (pagerState.currentPage < pageCount - 1) {
+                                    coroutineScope.launch {
+                                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                    }
+                                }
+                                true
+                            }
+                            else -> false
+                        }
+                    } else if (
+                        event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+                        event.keyCode == KeyEvent.KEYCODE_VOLUME_UP
+                    ) {
+                        true
+                    } else {
+                        false
+                    }
+                }
+
+                ViewCompat.addOnUnhandledKeyEventListener(view, keyEventDispatcher)
+
+                onDispose {
+                    ViewCompat.removeOnUnhandledKeyEventListener(view, keyEventDispatcher)
+                }
+            }
 
             LaunchedEffect(pagerState) {
                 snapshotFlow { pagerState.currentPage }
@@ -188,15 +238,23 @@ fun MushafScreen() {
                     }
             }
 
+            var isZoomed by remember { mutableStateOf(false) }
+
+            LaunchedEffect(pagerState.currentPage) {
+                isZoomed = false
+            }
+
             Box(modifier = Modifier.fillMaxSize()) {
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    reverseLayout = true
+                    reverseLayout = true,
+                    userScrollEnabled = !isZoomed
                 ) { pageIndex ->
                     ZoomablePdfPage(
                         pdfWrapper = wrapper,
                         pageIndex = pageIndex,
+                        onZoomChanged = { zoomed -> isZoomed = zoomed },
                         onNextPage = {
                             if (pagerState.currentPage < pageCount - 1) {
                                 coroutineScope.launch {
@@ -234,7 +292,8 @@ fun MushafScreen() {
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.baseline_arrow_back_ios_new_24),
-                        contentDescription = "Next page"
+                        contentDescription = "Next page",
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -279,7 +338,8 @@ fun MushafScreen() {
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.baseline_arrow_forward_ios_24),
-                        contentDescription = "Previous page"
+                        contentDescription = "Previous page",
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -329,25 +389,52 @@ fun MushafScreen() {
 fun ZoomablePdfPage(
     pdfWrapper: PdfDocumentWrapper,
     pageIndex: Int,
+    onZoomChanged: (Boolean) -> Unit,
     onNextPage: () -> Unit,
     onPreviousPage: () -> Unit
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    fun clampOffset(rawOffset: Offset, currentScale: Float): Offset {
+        if (currentScale <= 1f || containerSize == IntSize.Zero) return Offset.Zero
+        val maxX = (containerSize.width * (currentScale - 1f)) / 2f
+        val maxY = (containerSize.height * (currentScale - 1f)) / 2f
+        return Offset(
+            x = rawOffset.x.coerceIn(-maxX, maxX),
+            y = rawOffset.y.coerceIn(-maxY, maxY)
+        )
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .clipToBounds()
+            .onSizeChanged { containerSize = it }
             .pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ ->
-                    val newScale = (scale * zoom).coerceIn(1f, 4f)
-                    scale = newScale
-                    if (scale > 1f) {
-                        offset += pan
-                    } else {
-                        offset = Offset.Zero
-                    }
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val zoomChange = event.calculateZoom()
+                        val panChange = event.calculatePan()
+
+                        if (zoomChange != 1f || scale > 1f) {
+                            val newScale = (scale * zoomChange).coerceIn(1f, 4f)
+                            scale = newScale
+                            onZoomChanged(scale > 1f)
+
+                            offset = if (scale > 1f) {
+                                clampOffset(offset + panChange, scale)
+                            } else {
+                                Offset.Zero
+                            }
+
+                            event.changes.forEach { it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
                 }
             }
             .pointerInput(Unit) {
@@ -364,6 +451,8 @@ fun ZoomablePdfPage(
                         } else {
                             onPreviousPage()
                         }
+
+                        onZoomChanged(false)
                     }
                 )
             }

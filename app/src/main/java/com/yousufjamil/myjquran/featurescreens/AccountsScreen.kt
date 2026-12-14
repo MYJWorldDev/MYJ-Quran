@@ -7,6 +7,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
@@ -26,8 +28,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -218,7 +218,7 @@ private fun LoginFormContent(
     onGoogleLogin: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val passwordState = rememberTextFieldState()
     var passwordVisible by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val uriHandler = LocalUriHandler.current
@@ -226,16 +226,16 @@ private fun LoginFormContent(
     val fieldShape = RoundedCornerShape(14.dp)
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
-        focusedContainerColor = Color.White.copy(alpha = 0.06f),
-        unfocusedContainerColor = Color.White.copy(alpha = 0.04f),
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
         cursorColor = MaterialTheme.colorScheme.primary
     )
 
     Text(
         text = "Sign in to sync your progress across MYJ World",
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
         textAlign = TextAlign.Center
     )
 
@@ -265,9 +265,8 @@ private fun LoginFormContent(
         )
     )
 
-    OutlinedTextField(
-        value = password,
-        onValueChange = { password = it },
+    OutlinedSecureTextField(
+        state = passwordState,
         modifier = Modifier.fillMaxWidth(),
         label = { Text("Password") },
         leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
@@ -279,23 +278,24 @@ private fun LoginFormContent(
                 )
             }
         },
-        singleLine = true,
         shape = fieldShape,
         colors = fieldColors,
         enabled = !isLoading,
-        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        textObfuscationMode = if (passwordVisible) {
+            TextObfuscationMode.Visible
+        } else {
+            TextObfuscationMode.RevealLastTyped
+        },
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Password,
             imeAction = ImeAction.Done
         ),
-        keyboardActions = KeyboardActions(
-            onDone = {
-                focusManager.clearFocus()
-                if (email.isNotBlank() && password.isNotBlank()) {
-                    onEmailLogin(email.trim(), password)
-                }
+        onKeyboardAction = {
+            focusManager.clearFocus()
+            if (email.isNotBlank() && passwordState.text.isNotBlank()) {
+                onEmailLogin(email.trim(), passwordState.text.toString())
             }
-        )
+        }
     )
 
     Box(
@@ -332,13 +332,13 @@ private fun LoginFormContent(
     Button(
         onClick = {
             focusManager.clearFocus()
-            onEmailLogin(email.trim(), password)
+            onEmailLogin(email.trim(), passwordState.text.toString())
         },
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp),
         shape = fieldShape,
-        enabled = !isLoading && email.isNotBlank() && password.isNotBlank()
+        enabled = !isLoading && email.isNotBlank() && passwordState.text.isNotBlank()
     ) {
         if (isLoading) {
             CircularProgressIndicator(
@@ -361,7 +361,7 @@ private fun LoginFormContent(
     ) {
         HorizontalDivider(
             modifier = Modifier.weight(1f),
-            color = Color.White.copy(alpha = 0.2f)
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
         )
         Text(
             text = "  OR  ",
@@ -370,7 +370,7 @@ private fun LoginFormContent(
         )
         HorizontalDivider(
             modifier = Modifier.weight(1f),
-            color = Color.White.copy(alpha = 0.2f)
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
         )
     }
 
@@ -381,9 +381,9 @@ private fun LoginFormContent(
             .height(50.dp),
         shape = fieldShape,
         enabled = !isLoading,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.White.copy(alpha = 0.06f)
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
         )
     ) {
         Text(
@@ -436,7 +436,7 @@ private fun VerificationCodeContent(
     Text(
         text = "Enter the verification code sent to\n$email",
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
         textAlign = TextAlign.Center
     )
 
@@ -455,9 +455,9 @@ private fun VerificationCodeContent(
         enabled = !isLoading,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
-            focusedContainerColor = Color.White.copy(alpha = 0.06f),
-            unfocusedContainerColor = Color.White.copy(alpha = 0.04f),
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
             cursorColor = MaterialTheme.colorScheme.primary
         ),
         keyboardOptions = KeyboardOptions(
@@ -548,12 +548,13 @@ private fun SignedInContent(
     Text(
         text = "You're signed in to MYJ World",
         style = MaterialTheme.typography.titleMedium,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.onBackground
     )
 
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = Color.White.copy(alpha = 0.08f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
